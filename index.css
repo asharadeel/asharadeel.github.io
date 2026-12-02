@@ -28,20 +28,22 @@ header {
   white-space: nowrap;
 }
 
-.tagline {
-  margin: 0 0 16px;
-  font-size: 16px;
-}
-
 /* Site links */
 main {
+  display: flex;
   flex: 1;
-  margin-top: 32px;
+  align-items: center;
+  margin: 32px 0;
+}
+
+#sites {
+  width: 100%;
 }
 
 #sites ul {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   margin: 0;
   padding: 0;
