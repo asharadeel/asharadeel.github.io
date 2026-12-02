@@ -1,3 +1,33 @@
+import { zoomFromElement } from "./components/zoom-from-element.js";
+import { slideUp } from "./components/slide-up.js";
+import { fisheye } from "./components/fisheye.js";
+import { explode } from "./components/explode.js";
+
+const root = document.documentElement;
+const name = document.getElementById("name");
+
+// Entrance: start inside the blinking cursor of the name (solid black), zoom
+// all the way out, then the dock rises. Waits for the font so layout is final.
+// The "intro" class keeps the name perfectly still while it runs.
+const nameFont = getComputedStyle(name);
+await Promise.race([
+  document.fonts.load(`${nameFont.fontWeight} ${nameFont.fontSize} ${nameFont.fontFamily}`),
+  new Promise((r) => setTimeout(r, 3000)),
+]);
+const ZOOM_MS = 1600;
+root.classList.add("intro");
+const intro = zoomFromElement(document.getElementById("top"), name.querySelector(".caret"), { duration: ZOOM_MS });
+root.classList.remove("is-loading");
+slideUp(document.querySelector(".dock"), { distance: 140, duration: 700, delay: ZOOM_MS * 0.8 });
+slideUp(document.querySelector("footer"), { distance: 60, duration: 600, delay: ZOOM_MS * 0.8 + 150 });
+
+// Name effects switch on once the entrance has finished.
+intro.then(() => {
+  root.classList.remove("intro");
+  fisheye(name, { maxScale: 1.6, reach: 1.3 });
+  explode(name, { holdMs: 700, goneMs: 2000 });
+});
+
 (function () {
   var root = document.documentElement;
   var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,7 +53,7 @@
     root.style.setProperty("--mx", e.clientX + "px");
     root.style.setProperty("--my", e.clientY + "px");
     root.classList.add("has-pointer");
-    if (!reduceMotion) {
+    if (!reduceMotion && !root.classList.contains("intro")) {
       var dx = e.clientX / innerWidth - 0.5;
       var dy = e.clientY / innerHeight - 0.5;
       parallax.style.transform = "translate(" + dx * -40 + "px, " + dy * -25 + "px)";

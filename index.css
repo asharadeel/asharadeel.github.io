@@ -10,10 +10,31 @@ body {
   min-height: 100dvh;
   margin: 0;
   padding: 0 16px 16px;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #ffffff;
   color: #000000;
   font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Black screen until the entrance starts
+   (shows the page anyway after 2.5s in case the script fails) */
+html.is-loading {
+  background: #000000;
+}
+
+/* No scrollbars while the entrance runs, so nothing shifts mid-zoom */
+html.is-loading,
+html.intro {
+  overflow: hidden;
+}
+
+.is-loading body {
+  visibility: hidden;
+  animation: loading-fallback 0s 2.5s forwards;
+}
+
+@keyframes loading-fallback {
+  to { visibility: visible; }
 }
 
 /* Cursor spotlight */
@@ -90,6 +111,29 @@ header {
   line-height: 1;
   white-space: nowrap;
   animation: float 7s ease-in-out infinite;
+}
+
+/* Blinking underscore, like a terminal cursor */
+.caret {
+  display: inline-block;
+  width: 0.52em;
+  height: 0.1em;
+  margin-left: 0.05em;
+  vertical-align: -0.06em;
+  background: currentColor;
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+/* Hold the float still while the entrance zoom runs */
+.is-loading #name,
+.intro #name,
+.is-loading .caret,
+.intro .caret {
+  animation-play-state: paused;
 }
 
 @keyframes float {
@@ -272,7 +316,8 @@ footer p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #name {
+  #name,
+  .caret {
     animation: none;
   }
 
