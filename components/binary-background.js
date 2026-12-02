@@ -5,7 +5,7 @@
 //   const bg = binaryBackground({ scale, opacity, text, speeds, opacities })
 //   bg.setScale(2);       // change size later
 //   bg.setOpacity(0.3);   // change visibility later
-//   bg.destroy();     // remove it
+//   bg.destroy();         // remove it
 //
 // scale     - size multiplier: 1 = normal, 2 = twice as big, 0.5 = half
 // opacity   - overall visibility: 1 = full, 0.5 = half as visible
@@ -15,7 +15,9 @@
 // opacities - row opacities, cycled across rows
 //
 // Each row is two identical halves sliding by exactly one half, so the loop is
-// seamless at any screen size. Rebuilds itself when the window is resized.
+// seamless at any screen size. When the window is resized it's rebuilt, but
+// only if it needs more or fewer rows or copies, so small changes (like a
+// phone's address bar hiding) don't restart it.
 // Motion is switched off in CSS for reduced motion.
 
 const DEFAULT_TEXT = "0 10000101 00001100000000000000000";
@@ -38,36 +40,42 @@ export function binaryBackground({
   bg.setAttribute("aria-hidden", "true");
   document.body.prepend(bg);
 
-  const build = () => {
-    bg.replaceChildren();
+  let built = ""; // "rows x copies" currently on screen
+
+  const shade = () => {
+    Array.from(bg.children).forEach((row, r) => {
+      row.style.opacity = opacities[r % opacities.length] * opacity;
+    });
+  };
+
+  const build = (force) => {
+    const rows = Math.ceil(innerHeight / (BASE_ROW * scale)) + 1;
+    const copies = Math.ceil(innerWidth / (BASE_CHUNK * scale)) + 2; // per half
+    if (!force && built === rows + "x" + copies) return;
+    built = rows + "x" + copies;
+
     bg.style.setProperty("--row", BASE_ROW * scale + "px");
     bg.style.setProperty("--size", BASE_SIZE * scale + "px");
-    const rowH = BASE_ROW * scale;
-    const chunk = BASE_CHUNK * scale;
-    const rows = Math.ceil(innerHeight / rowH) + 1;
-    const copies = Math.ceil(innerWidth / chunk) + 2; // per half, enough for the widest screen
 
+    const span = document.createElement("span");
+    span.textContent = text;
+    const page = document.createDocumentFragment();
     for (let r = 0; r < rows; r++) {
       const row = document.createElement("div");
-      row.className = "row" + (r % 2 ? " rev" : "");
-      row.style.opacity = opacities[r % opacities.length] * opacity;
-
+      row.className = r % 2 ? "row rev" : "row";
       const track = document.createElement("div");
       track.className = "track";
       track.style.setProperty("--dur", speeds[r % speeds.length] * (copies / 4) + "s");
-      track.style.marginLeft = -(((r * 137) % 400) * scale) + "px"; // stagger rows
-
-      for (let i = 0; i < copies * 2; i++) {
-        const span = document.createElement("span");
-        span.textContent = text;
-        track.append(span);
-      }
+      track.style.marginLeft = -((r * 137) % 400) * scale + "px"; // stagger rows
+      for (let i = 0; i < copies * 2; i++) track.append(span.cloneNode(true));
       row.append(track);
-      bg.append(row);
+      page.append(row);
     }
+    bg.replaceChildren(page);
+    shade();
   };
 
-  build();
+  build(true);
   let timer = 0;
   const onResize = () => {
     clearTimeout(timer);
@@ -78,11 +86,11 @@ export function binaryBackground({
   return {
     setScale(next) {
       scale = next;
-      build();
+      build(true);
     },
     setOpacity(next) {
       opacity = next;
-      build();
+      shade();
     },
     destroy() {
       removeEventListener("resize", onResize);

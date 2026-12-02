@@ -5,7 +5,8 @@
 //   const prefix = namePrefix(target, links, { text, hover, enterLabel })
 //   prefix.show(link)                   // show that link's prefix
 //   prefix.show(link, { enter: true })  // ...and make the text open the link
-//   prefix.hide();
+//   prefix.hide();                      // hide (after a moment)
+//   prefix.hide(true);                  // hide right away
 //   prefix.destroy();
 //
 // target     - the element the prefix is added to (as its first child)
@@ -19,13 +20,23 @@
 // In enter mode the whole target becomes a button: tapping it opens the link,
 // and the tap doesn't reach other effects on the target (e.g. explode).
 
+const hostname = (link) => new URL(link.href).hostname;
+
 const subdomain = (link) => {
   try {
-    const parts = new URL(link.href).hostname.split(".");
+    const parts = hostname(link).split(".");
     return parts.length > 2 ? parts[0] + "." : "";
   } catch {
     return "";
   }
+};
+
+const make = (className, text = "") => {
+  const el = document.createElement("span");
+  el.className = className;
+  el.setAttribute("aria-hidden", "true");
+  el.textContent = text;
+  return el;
 };
 
 export function namePrefix(
@@ -36,18 +47,12 @@ export function namePrefix(
   const noop = () => {};
   if (!target) return { show: noop, hide: noop, destroy: noop };
 
-  const outer = document.createElement("span");
-  const inner = document.createElement("span");
-  outer.className = "name-prefix";
-  inner.className = "name-prefix-text";
-  outer.setAttribute("aria-hidden", "true");
+  const outer = make("name-prefix");
+  const inner = make("name-prefix-text");
   outer.append(inner);
   target.prepend(outer);
 
-  const tag = document.createElement("span");
-  tag.className = "name-enter";
-  tag.setAttribute("aria-hidden", "true");
-  tag.textContent = enterLabel;
+  const tag = make("name-enter", enterLabel);
   target.append(tag);
 
   const ariaLabel = target.getAttribute("aria-label");
@@ -61,12 +66,26 @@ export function namePrefix(
     if (link) {
       target.setAttribute("role", "link");
       target.tabIndex = 0;
-      target.setAttribute("aria-label", "Enter " + new URL(link.href).hostname);
+      target.setAttribute("aria-label", "Enter " + hostname(link));
     } else {
       target.removeAttribute("role");
       target.removeAttribute("tabindex");
       if (ariaLabel) target.setAttribute("aria-label", ariaLabel);
     }
+  };
+
+  const collapse = () => {
+    outer.style.width = "0px";
+    outer.classList.remove("is-shown");
+    setEnter(null);
+  };
+
+  // By default waits a moment, so moving between neighbouring links doesn't
+  // collapse it in between.
+  const hide = (now = false) => {
+    clearTimeout(hideTimer);
+    if (now) collapse();
+    else hideTimer = setTimeout(collapse, 60);
   };
 
   const show = (link, { enter = false } = {}) => {
@@ -77,18 +96,6 @@ export function namePrefix(
     outer.style.width = inner.offsetWidth + "px";
     outer.classList.add("is-shown");
     setEnter(enter ? link : null);
-  };
-
-  const hide = (now = false) => {
-    clearTimeout(hideTimer);
-    const run = () => {
-      outer.style.width = "0px";
-      outer.classList.remove("is-shown");
-      setEnter(null);
-    };
-    // A short delay so moving between neighbouring links doesn't collapse it.
-    if (now === true) run();
-    else hideTimer = setTimeout(run, 60);
   };
 
   // Enter mode: the tap opens the link instead of reaching other effects.
@@ -108,16 +115,15 @@ export function namePrefix(
   target.addEventListener("click", open);
   target.addEventListener("keydown", onKey);
 
-  const hoverOn = () => (typeof hover === "function" ? hover() : hover);
-  const handlers = Array.from(links).map((link) => {
-    const on = () => hoverOn() && show(link);
-    const off = () => hoverOn() && hide();
-    link.addEventListener("pointerenter", on);
-    link.addEventListener("focus", on);
-    link.addEventListener("pointerleave", off);
-    link.addEventListener("blur", off);
-    return { link, on, off };
-  });
+  const hoverOn = typeof hover === "function" ? hover : () => hover;
+  const on = (e) => hoverOn() && show(e.currentTarget);
+  const off = () => hoverOn() && hide();
+  const events = { pointerenter: on, focus: on, pointerleave: off, blur: off };
+  const listen = (method) =>
+    Array.from(links).forEach((link) => {
+      for (const type in events) link[method](type, events[type]);
+    });
+  listen("addEventListener");
 
   return {
     show,
@@ -128,12 +134,7 @@ export function namePrefix(
       target.removeEventListener("pointerdown", onDown, true);
       target.removeEventListener("click", open);
       target.removeEventListener("keydown", onKey);
-      handlers.forEach(({ link, on, off }) => {
-        link.removeEventListener("pointerenter", on);
-        link.removeEventListener("focus", on);
-        link.removeEventListener("pointerleave", off);
-        link.removeEventListener("blur", off);
-      });
+      listen("removeEventListener");
       outer.remove();
       tag.remove();
     },

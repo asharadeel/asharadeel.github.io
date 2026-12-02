@@ -1,5 +1,6 @@
 :root {
-  /* Palette built from the binary background's coral */
+  /* Palette built from the binary background's coral
+     (--ink, --brick, --blush and --cream are used by the parked light theme) */
   --ink: #2b1712;
   --brick: #b5472f;
   --coral: #ea755b; /* rgb(234, 117, 91) - the theme colour */
@@ -47,8 +48,9 @@ body {
   font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-/* Black screen until the entrance starts
-   (shows the page anyway after 2.5s in case the script fails) */
+/* Loading: the screen is filled with the name's colour (the inside of the
+   cursor the entrance zooms out of). Shows the page anyway after 2.5s in
+   case the script fails. */
 html.is-loading {
   background: var(--name);
 }
@@ -105,17 +107,10 @@ html.intro {
 }
 
 @keyframes binary-slide {
-  from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .binary-bg .track {
-    animation: none;
-  }
-}
-
-/* Cursor spotlight */
+/* Cursor spotlight (position set by general.js) */
 body::before {
   content: "";
   position: fixed;
@@ -131,14 +126,7 @@ body::before {
   opacity: 1;
 }
 
-header,
-.dock,
-footer {
-  position: relative;
-  z-index: 1;
-}
-
-/* Pointer trail */
+/* Pointer trail (built by components/pointer-trail.js) */
 .cursor-trail {
   position: fixed;
   top: 0;
@@ -148,8 +136,8 @@ footer {
   height: 21px;
   pointer-events: none;
   will-change: transform;
-  transition: visibility 0s 0.3s;
   visibility: hidden;
+  transition: visibility 0s 0.3s;
 }
 
 .has-pointer .cursor-trail {
@@ -171,6 +159,7 @@ footer {
 header {
   position: fixed;
   inset: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -178,15 +167,14 @@ header {
   pointer-events: none;
 }
 
-#name {
-  pointer-events: auto;
-}
-
 .parallax {
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* The name floats and glows white: long, slow swells on its own, and a
+   strong glow that fades in while hovered */
 #name {
+  position: relative;
   margin: 0;
   color: var(--name);
   font-size: 11vw;
@@ -194,7 +182,13 @@ header {
   letter-spacing: -0.03em;
   line-height: 1;
   white-space: nowrap;
-  animation: float 7s ease-in-out infinite;
+  pointer-events: auto;
+  animation: float 7s ease-in-out infinite, name-glow 12s ease-in-out infinite;
+  transition: filter 0.6s ease;
+}
+
+#name:hover {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.55));
 }
 
 /* Blinking underscore, like a terminal cursor */
@@ -205,14 +199,10 @@ header {
   margin-left: 0.05em;
   vertical-align: -0.06em;
   background: currentColor;
-  animation: caret-blink 1.05s steps(1, end) infinite;
+  animation: caret-blink 1.05s steps(1, end) infinite, caret-glow 12s ease-in-out infinite;
 }
 
-@keyframes caret-blink {
-  50% { opacity: 0; }
-}
-
-/* Hold the float still while the entrance zoom runs */
+/* Hold everything still while the entrance zoom runs */
 .is-loading #name,
 .intro #name,
 .is-loading .caret,
@@ -221,58 +211,24 @@ header {
 }
 
 @keyframes float {
-  0%   { transform: translate(0, 0) rotate(0deg); }
-  25%  { transform: translate(1.2vw, -1.5vh) rotate(0.6deg); }
-  50%  { transform: translate(0, -2.5vh) rotate(0deg); }
-  75%  { transform: translate(-1.2vw, -1.5vh) rotate(-0.6deg); }
-  100% { transform: translate(0, 0) rotate(0deg); }
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(1.2vw, -1.5vh) rotate(0.6deg); }
+  50% { transform: translate(0, -2.5vh) rotate(0deg); }
+  75% { transform: translate(-1.2vw, -1.5vh) rotate(-0.6deg); }
 }
 
-/* Dock */
-.dock {
-  --base: 80px;
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  height: calc(var(--base) + 24px);
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 28px;
-  background: var(--panel);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+@keyframes caret-blink {
+  50% { opacity: 0; }
 }
 
-.dock-item {
-  --scale: 1;
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: calc(var(--base) * var(--scale));
-  height: calc(var(--base) * var(--scale));
-  border-radius: 28%;
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  text-decoration: none;
-  transition: width 0.1s ease-out, height 0.1s ease-out, background-color 0.12s ease, color 0.12s ease;
+@keyframes name-glow {
+  0%, 100% { text-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+  35%, 65% { text-shadow: 0 0 8px rgba(255, 255, 255, 0.5), 0 0 26px rgba(255, 255, 255, 0.3); }
 }
 
-.dock-item:hover,
-.dock-item:focus-visible {
-  background: var(--btn-hover-bg);
-  color: var(--btn-hover-fg);
-  outline: none;
-}
-
-.dock-item svg {
-  width: 44%;
-  height: 44%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+@keyframes caret-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+  35%, 65% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.5), 0 0 26px rgba(255, 255, 255, 0.3); }
 }
 
 /* Name prefix (built by components/name-prefix.js): hovering a dock link
@@ -302,12 +258,8 @@ header {
   transform: none;
 }
 
-/* Enter tag (components/name-prefix.js): on the phone wheel the name
+/* Enter tag (also components/name-prefix.js): on the phone wheel the name
    becomes the button that opens the picked site */
-#name {
-  position: relative;
-}
-
 #name.is-enterable {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -351,8 +303,65 @@ header {
 }
 
 @keyframes enter-nudge {
-  0%, 100% { transform: translate(-50%, 0); }
   50% { transform: translate(-50%, -4px); }
+}
+
+/* Dock (icons grow near the cursor via components/magnify.js) */
+.dock,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+.dock {
+  --base: 80px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: calc(var(--base) + 24px);
+  padding: 12px 16px;
+  border-radius: 28px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Touch screens: slightly smaller icons */
+@media (hover: none) {
+  .dock {
+    --base: 68px;
+  }
+}
+
+.dock-item {
+  --scale: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--base) * var(--scale));
+  height: calc(var(--base) * var(--scale));
+  border-radius: 28%;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  text-decoration: none;
+  transition: width 0.1s ease-out, height 0.1s ease-out, background-color 0.12s ease, color 0.12s ease;
+}
+
+.dock-item:hover,
+.dock-item:focus-visible {
+  background: var(--btn-hover-bg);
+  color: var(--btn-hover-fg);
+  outline: none;
+}
+
+.dock-item svg {
+  width: 44%;
+  height: 44%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Footer */
@@ -367,38 +376,6 @@ footer p {
   margin: 0;
 }
 
-/* Touch screens: slightly smaller icons */
-@media (hover: none) {
-  .dock {
-    --base: 68px;
-  }
-}
-
-/* The name glows white: long, slow swells on its own, and a strong glow
-   that fades in while hovered */
-#name {
-  animation: float 7s ease-in-out infinite, name-glow 12s ease-in-out infinite;
-  transition: filter 0.6s ease;
-}
-
-#name .caret {
-  animation: caret-blink 1.05s steps(1, end) infinite, caret-glow 12s ease-in-out infinite;
-}
-
-#name:hover {
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.55));
-}
-
-@keyframes name-glow {
-  0%, 100% { text-shadow: 0 0 0 rgba(255, 255, 255, 0); }
-  35%, 65% { text-shadow: 0 0 8px rgba(255, 255, 255, 0.5), 0 0 26px rgba(255, 255, 255, 0.3); }
-}
-
-@keyframes caret-glow {
-  0%, 100% { box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
-  35%, 65% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.5), 0 0 26px rgba(255, 255, 255, 0.3); }
-}
-
 /* Dial: on phones the dock becomes a wheel (built by components/dial.js) */
 .dock.is-dial {
   display: block;
@@ -406,7 +383,6 @@ footer p {
   max-width: 440px;
   height: 220px;
   padding: 0;
-  border: 0;
   border-radius: 0;
   background: none;
   -webkit-backdrop-filter: none;
@@ -462,7 +438,6 @@ footer p {
   top: var(--dial-cy);
   width: var(--dial-size);
   height: var(--dial-size);
-  margin: 0;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -471,48 +446,20 @@ footer p {
   color: var(--btn-hover-fg);
 }
 
-/* Name of the selected link, in the middle of the wheel */
-.dial-label {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--dial-cy) - var(--dial-r) + var(--dial-size) * 0.9 + 16px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.dial-label-title {
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: -0.02em;
-}
-
-.dial-label-sub {
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .binary-bg .track,
   #name,
   .caret,
-  #name .caret {
+  .name-enter.is-shown {
     animation: none;
   }
 
-  #name {
-    transition: none;
-  }
-
+  #name,
   .parallax,
   .dock-item,
   .name-prefix,
   .name-prefix-text,
   .name-enter {
     transition: none;
-    animation: none;
   }
 }

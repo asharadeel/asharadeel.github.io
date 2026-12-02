@@ -1,30 +1,29 @@
 // dial: turns a row of links into a wheel you spin with your finger, like a
-// rotary dial. The link at the top of the wheel is selected; its name shows
-// in the middle of the wheel. Swipe to spin (it clicks into place on each
-// link), tap the selected link to open it, tap any other link to spin to it.
-// Arrow keys spin it too. Styles live in index.css under "Dial".
+// rotary dial. The link at the top of the wheel is selected. Swipe to spin
+// (it clicks into place on each link), tap any other link to spin to it, tap
+// the selected link to open it. Arrow keys spin it too.
+// Styles live in index.css under "Dial".
 //
-//   dial(container, { media, spacing, radius, size, drop, start, label, openSelected })
+//   dial(container, { media, spacing, radius, size, drop, start, openSelected })
 //
-// media   - only acts as a wheel when this media query matches; otherwise the
-//           container is left exactly as it was
-// spacing - degrees between links around the wheel
-// radius  - wheel radius in px (to the centre of each link)
-// size    - link size in px
-// drop    - how far below the container's bottom edge the wheel's centre sits
-// start   - index of the link selected at first (default: the middle one)
-// label   - show the selected link's name in the middle of the wheel
+// media        - only acts as a wheel when this media query matches;
+//                otherwise the container is left exactly as it was
+// spacing      - degrees between links around the wheel
+// radius       - wheel radius in px (to the centre of each link)
+// size         - link size in px
+// drop         - how far below the container's bottom edge the wheel's centre sits
+// start        - index of the link selected at first (default: the middle one)
 // openSelected - tapping the selected link opens it (false: it does nothing,
-//           so something else can do the opening)
+//                so something else can do the opening)
 //
 // Once the person has touched the wheel, the container fires a "dialselect"
 // event whenever the selection changes or settles: event.detail.item is the
 // selected link (null when the wheel switches off). Until then the starting
 // link isn't highlighted (the container gets "is-touched" on first use).
 //
-// Each link's label comes from its aria-label, split at the first comma:
-// "CV, cv.ashars.co.uk" -> title "CV", subtitle "cv.ashars.co.uk".
 // Returns a function that removes the effect.
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function dial(
   container,
@@ -35,23 +34,20 @@ export function dial(
     size = 64,
     drop = 40,
     start = null,
-    label: showLabel = true,
     openSelected = true,
   } = {}
 ) {
-  if (!container) return () => {};
-  const items = Array.from(container.querySelectorAll("a"));
+  const items = container ? Array.from(container.querySelectorAll("a")) : [];
   if (!items.length) return () => {};
 
   const query = matchMedia(media);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const minRot = -(items.length - 1) * spacing;
-  const maxRot = 0;
+  const lastIndex = items.length - 1;
+  const minRot = -lastIndex * spacing;
   const degPerPx = 180 / (Math.PI * radius); // finger stays on the rim
+  const indexFor = (rot) => clamp(Math.round(-rot / spacing), 0, lastIndex);
 
-  let active = false;
-  let ring = null;
-  let label = null;
+  let ring = null; // only exists while the wheel is on
   let rotation = 0;
   let target = 0;
   let selected = -1;
@@ -60,22 +56,12 @@ export function dial(
   let suppressClick = false;
   let touched = false;
 
-  const emit = (item) => {
-    if (touched || !item) container.dispatchEvent(new CustomEvent("dialselect", { detail: { item } }));
-  };
+  const emit = (item) => container.dispatchEvent(new CustomEvent("dialselect", { detail: { item } }));
+
   const touch = () => {
     if (touched) return;
     touched = true;
     container.classList.add("is-touched");
-  };
-
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const indexFor = (rot) => clamp(Math.round(-rot / spacing), 0, items.length - 1);
-
-  const labelParts = (item) => {
-    const text = item.getAttribute("aria-label") || item.textContent.trim();
-    const cut = text.indexOf(",");
-    return cut < 0 ? [text, ""] : [text.slice(0, cut).trim(), text.slice(cut + 1).trim()];
   };
 
   const select = (i) => {
@@ -83,32 +69,16 @@ export function dial(
     const first = selected < 0;
     selected = i;
     items.forEach((item, n) => item.classList.toggle("is-selected", n === i));
-    if (!first) emit(items[i]);
-    if (label) {
-      const [title, sub] = labelParts(items[i]);
-      label.querySelector(".dial-label-title").textContent = title;
-      label.querySelector(".dial-label-sub").textContent = sub;
-    }
-    if (!first) {
-      navigator.vibrate?.(6);
-      if (label && !reduce) {
-        label.animate(
-          [
-            { opacity: 0, transform: "translate(-50%, 6px)" },
-            { opacity: 1, transform: "translate(-50%, 0)" },
-          ],
-          { duration: 220, easing: "ease-out" }
-        );
-      }
-    }
+    if (first) return;
+    if (touched) emit(items[i]);
+    navigator.vibrate?.(6);
   };
 
   const render = () => {
     container.style.setProperty("--dial-rot", rotation + "deg");
     items.forEach((item, i) => {
       const a = i * spacing + rotation;
-      const near = Math.max(0, 1 - Math.abs(a) / spacing);
-      const scale = 1 + 0.3 * near;
+      const scale = 1 + 0.3 * Math.max(0, 1 - Math.abs(a) / spacing);
       item.style.transform =
         `translate(-50%, -50%) rotate(${a}deg) translateY(${-radius}px) rotate(${-a}deg) scale(${scale})`;
       item.style.opacity = Math.abs(a) > 100 ? "0" : "1";
@@ -116,48 +86,47 @@ export function dial(
     select(indexFor(rotation));
   };
 
-  const animate = () => {
+  // Ease towards the target, then settle exactly on it.
+  const spin = () => {
     frame = 0;
     if (drag) return;
     const diff = target - rotation;
     if (reduce || Math.abs(diff) < 0.05) {
       rotation = target;
       render();
-      emit(items[selected]);
+      if (touched) emit(items[selected]);
       return;
     }
     rotation += diff * 0.22;
     render();
-    frame = requestAnimationFrame(animate);
+    frame = requestAnimationFrame(spin);
   };
 
   const goTo = (i) => {
-    target = -clamp(i, 0, items.length - 1) * spacing;
-    if (!frame) frame = requestAnimationFrame(animate);
+    target = -clamp(i, 0, lastIndex) * spacing;
+    if (!frame) frame = requestAnimationFrame(spin);
   };
 
-  // Pointer handling: drag to spin, release to snap (with a little momentum).
+  // Drag to spin, release to snap (with a little momentum).
   const onDown = (e) => {
     if (e.button > 0) return;
     touch();
     cancelAnimationFrame(frame);
     frame = 0;
     drag = { x: e.clientX, rot: rotation, moved: false, lastX: e.clientX, lastT: e.timeStamp, velocity: 0 };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    addEventListener("pointermove", onMove);
+    addEventListener("pointerup", onUp);
+    addEventListener("pointercancel", onUp);
   };
 
   const onMove = (e) => {
-    if (!drag) return;
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
     let rot = drag.rot + dx * degPerPx;
     // Rubber-band past the first and last link.
-    if (rot > maxRot) rot = maxRot + (rot - maxRot) * 0.3;
+    if (rot > 0) rot *= 0.3;
     if (rot < minRot) rot = minRot + (rot - minRot) * 0.3;
-    const dt = Math.max(1, e.timeStamp - drag.lastT);
-    drag.velocity = ((e.clientX - drag.lastX) * degPerPx) / dt; // deg per ms
+    drag.velocity = ((e.clientX - drag.lastX) * degPerPx) / Math.max(1, e.timeStamp - drag.lastT); // deg per ms
     drag.lastX = e.clientX;
     drag.lastT = e.timeStamp;
     rotation = rot;
@@ -165,51 +134,41 @@ export function dial(
   };
 
   const onUp = () => {
-    if (!drag) return;
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", onUp);
-    window.removeEventListener("pointercancel", onUp);
+    removeEventListener("pointermove", onMove);
+    removeEventListener("pointerup", onUp);
+    removeEventListener("pointercancel", onUp);
     const { moved, velocity } = drag;
     drag = null;
     if (moved) {
       suppressClick = true;
       setTimeout(() => (suppressClick = false), 0);
-      goTo(indexFor(rotation + velocity * 160));
-    } else {
-      goTo(indexFor(rotation));
     }
+    goTo(indexFor(rotation + (moved ? velocity * 160 : 0)));
   };
 
-  // Taps: open the selected link, or spin another link to the top.
+  // Taps: spin another link to the top, or open the selected one.
   const onClick = (e) => {
-    const item = e.target.closest("a");
-    if (!item || !items.includes(item)) return;
-    if (suppressClick) {
-      e.preventDefault();
-      return;
-    }
+    const i = items.indexOf(e.target.closest("a"));
+    if (i < 0) return;
+    if (suppressClick) return e.preventDefault();
     touch();
-    const i = items.indexOf(item);
     if (i !== selected) {
       e.preventDefault();
       goTo(i);
     } else if (!openSelected) {
       e.preventDefault();
-      emit(item);
+      emit(items[i]);
     }
   };
 
+  const STEPS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
   const onKey = (e) => {
     touch();
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      goTo(selected + 1);
-      items[Math.min(selected + 1, items.length - 1)].focus({ preventScroll: true });
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      goTo(selected - 1);
-      items[Math.max(selected - 1, 0)].focus({ preventScroll: true });
-    }
+    if (!STEPS[e.key]) return;
+    e.preventDefault();
+    const i = clamp(selected + STEPS[e.key], 0, lastIndex);
+    goTo(i);
+    items[i].focus({ preventScroll: true });
   };
 
   const onFocus = (e) => {
@@ -218,8 +177,7 @@ export function dial(
   };
 
   const enable = () => {
-    if (active) return;
-    active = true;
+    if (ring) return;
     container.classList.add("is-dial");
     container.style.setProperty("--dial-r", radius + "px");
     container.style.setProperty("--dial-size", size + "px");
@@ -229,16 +187,8 @@ export function dial(
     ring.className = "dial-ring";
     ring.setAttribute("aria-hidden", "true");
     container.prepend(ring);
-    if (showLabel) {
-      label = document.createElement("div");
-      label.className = "dial-label";
-      label.setAttribute("aria-hidden", "true");
-      label.innerHTML = '<span class="dial-label-title"></span><span class="dial-label-sub"></span>';
-      container.append(label);
-    }
 
-    const first = start ?? Math.floor((items.length - 1) / 2);
-    rotation = target = -first * spacing;
+    rotation = target = -(start ?? Math.floor(lastIndex / 2)) * spacing;
     selected = -1;
     render();
 
@@ -249,16 +199,14 @@ export function dial(
   };
 
   const disable = () => {
-    if (!active) return;
-    active = false;
+    if (!ring) return;
     cancelAnimationFrame(frame);
     frame = 0;
-    container.classList.remove("is-dial", "is-touched");
+    ring.remove();
+    ring = null;
     touched = false;
+    container.classList.remove("is-dial", "is-touched");
     ["--dial-r", "--dial-size", "--dial-cy", "--dial-rot"].forEach((p) => container.style.removeProperty(p));
-    ring?.remove();
-    label?.remove();
-    label = null;
     items.forEach((item) => {
       item.classList.remove("is-selected");
       item.style.transform = "";
