@@ -8,37 +8,47 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap">
-  <link rel="stylesheet" href="index.css?v=7">
+  <link rel="stylesheet" href="index.css?v=14">
+  <script src="general.js?v=3" defer></script>
 </head>
 <body>
   <header id="top">
-    <h1 id="name">Ashar Adeel</h1>
+    <div class="parallax">
+      <h1 id="name">ashars_</h1>
+    </div>
   </header>
 
-  <main>
-    <nav id="sites" aria-label="Sites">
-      <ul>
-        <li>
-          <a class="card" href="https://cv.ashars.co.uk">
-            <h2>CV</h2>
-            <p>cv.ashars.co.uk</p>
-          </a>
-        </li>
-        <li>
-          <a class="card" href="https://dev.ashars.co.uk">
-            <h2>Dev</h2>
-            <p>dev.ashars.co.uk</p>
-          </a>
-        </li>
-        <li>
-          <a class="card" href="https://personal.ashars.co.uk">
-            <h2>Personal</h2>
-            <p>personal.ashars.co.uk</p>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </main>
+  <nav class="dock" aria-label="Sites">
+    <a class="dock-item" href="https://cv.ashars.co.uk" aria-label="CV, cv.ashars.co.uk">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+        <path d="M14 3v5h5M9 13h6M9 17h4"/>
+      </svg>
+      <span class="tip" aria-hidden="true">
+        <span class="tip-title">CV</span>
+        <span class="tip-url">cv.ashars.co.uk</span>
+      </span>
+    </a>
+    <a class="dock-item" href="https://dev.ashars.co.uk" aria-label="Dev, dev.ashars.co.uk">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>
+      </svg>
+      <span class="tip" aria-hidden="true">
+        <span class="tip-title">Dev</span>
+        <span class="tip-url">dev.ashars.co.uk</span>
+      </span>
+    </a>
+    <a class="dock-item" href="https://personal.ashars.co.uk" aria-label="Personal, personal.ashars.co.uk">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21a8 8 0 0 1 16 0"/>
+      </svg>
+      <span class="tip" aria-hidden="true">
+        <span class="tip-title">Personal</span>
+        <span class="tip-url">personal.ashars.co.uk</span>
+      </span>
+    </a>
+  </nav>
 
   <footer>
     <p>&copy; 2026 Ashar Adeel</p>
