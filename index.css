@@ -35,6 +35,13 @@ main {
   align-items: center;
   margin: 32px 0;
 }
+/*
+main:hover {
+  border-top: 2px solid #303030;
+  border-bottom: 2px solid #303030;
+  transition: all 0.3s ease;
+}
+  */
 
 #sites {
   width: 100%;
