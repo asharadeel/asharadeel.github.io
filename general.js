@@ -1,3 +1,4 @@
+import { binaryBackground } from "./components/binary-background.js";
 import { zoomFromElement } from "./components/zoom-from-element.js";
 import { slideUp } from "./components/slide-up.js";
 import { fisheye } from "./components/fisheye.js";
@@ -5,6 +6,12 @@ import { explode } from "./components/explode.js";
 
 const root = document.documentElement;
 const name = document.getElementById("name");
+
+// Sliding binary rows behind everything.
+// scale:   1 = normal, 2 = bigger, 0.5 = smaller
+// opacity: 1 = full strength, 0.5 = half as visible
+const background = binaryBackground({ scale: 1, opacity: 0.5 });
+window.binaryBackground = background; // try binaryBackground.setScale(1.5) in the console
 
 // Entrance: start inside the blinking cursor of the name (solid black), zoom
 // all the way out, then the dock rises. Waits for the font so layout is final.
@@ -14,7 +21,7 @@ await Promise.race([
   document.fonts.load(`${nameFont.fontWeight} ${nameFont.fontSize} ${nameFont.fontFamily}`),
   new Promise((r) => setTimeout(r, 3000)),
 ]);
-const ZOOM_MS = 1600;
+const ZOOM_MS = 900;
 root.classList.add("intro");
 const intro = zoomFromElement(document.getElementById("top"), name.querySelector(".caret"), { duration: ZOOM_MS });
 root.classList.remove("is-loading");

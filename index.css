@@ -37,6 +37,54 @@ html.intro {
   to { visibility: visible; }
 }
 
+/* Binary background (built by components/binary-background.js)
+   67 as an IEEE-754 32-bit float: sign 0 | exponent 10000101 | mantissa 00001100000000000000000 */
+.binary-bg {
+  --coral: #ea755b;
+  --row: 40px;
+  --size: 22px;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--coral);
+  font: var(--size) / var(--row) "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.binary-bg .row {
+  height: var(--row);
+  overflow: hidden;
+}
+
+.binary-bg .track {
+  display: inline-flex;
+  will-change: transform;
+  animation: binary-slide var(--dur) linear infinite;
+}
+
+.binary-bg .row.rev .track {
+  animation-direction: reverse;
+}
+
+.binary-bg .track span {
+  padding-right: 2.2em;
+}
+
+@keyframes binary-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binary-bg .track {
+    animation: none;
+  }
+}
+
 /* Cursor spotlight */
 body::before {
   content: "";
