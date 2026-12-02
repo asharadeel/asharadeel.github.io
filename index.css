@@ -98,4 +98,20 @@ footer {
   #name {
     font-size: 11vw;
   }
+
+  #sites ul {
+    flex-direction: column;
+  }
+
+  #sites li {
+    flex: none;
+  }
+
+  .card {
+    aspect-ratio: auto;
+  }
+
+  .card p {
+    margin-top: 16px;
+  }
 }
