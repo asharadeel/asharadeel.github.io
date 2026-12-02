@@ -3,9 +3,16 @@ import { zoomFromElement } from "./components/zoom-from-element.js";
 import { slideUp } from "./components/slide-up.js";
 import { fisheye } from "./components/fisheye.js";
 import { explode } from "./components/explode.js";
+import { dial } from "./components/dial.js";
+import { namePrefix } from "./components/name-prefix.js";
 
 const root = document.documentElement;
 const name = document.getElementById("name");
+
+// On phones the dock becomes a wheel you spin with your finger. Picking a
+// link writes its site into the name (see below); tapping the name opens it.
+const dock = document.querySelector(".dock");
+dial(dock, { spacing: 40, radius: 175, size: 64, label: false, openSelected: false });
 
 // Sliding binary rows behind everything.
 // scale:   1 = normal, 2 = bigger, 0.5 = smaller
@@ -33,24 +40,22 @@ intro.then(() => {
   root.classList.remove("intro");
   fisheye(name, { maxScale: 1.6, reach: 1.3 });
   explode(name, { holdMs: 700, goneMs: 2000 });
+  // Hovering a dock link writes its site in front of the name: cv.ashars_
+  // On the phone wheel, picking a link does the same and the name becomes
+  // the button that opens it.
+  const prefix = namePrefix(name, dock.querySelectorAll(".dock-item"), {
+    hover: () => !dock.classList.contains("is-dial"),
+  });
+  dock.addEventListener("dialselect", (e) => {
+    if (e.detail.item) prefix.show(e.detail.item, { enter: true });
+    else prefix.hide(true);
+  });
 });
 
 (function () {
   var root = document.documentElement;
   var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  // Split each label title into letters so they can animate in one by one.
-  document.querySelectorAll(".tip-title").forEach(function (el) {
-    var text = el.textContent;
-    el.textContent = "";
-    Array.from(text).forEach(function (ch, i) {
-      var span = document.createElement("span");
-      span.textContent = ch;
-      span.style.setProperty("--i", i);
-      el.appendChild(span);
-    });
-  });
 
   if (!finePointer) return;
 

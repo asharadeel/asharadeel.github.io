@@ -1,3 +1,33 @@
+:root {
+  /* Palette built from the binary background's coral */
+  --ink: #2b1712;
+  --brick: #b5472f;
+  --coral: #ea755b; /* rgb(234, 117, 91) - the theme colour */
+  --blush: #f8d5cb;
+  --cream: #fff8f5;
+  --night: #0d0908;
+  --white: #ffffff;
+
+  /* Dark theme: black background, coral name, white text.
+     (The old light theme is parked in archive/light-theme/.) */
+  --bg: var(--night);
+  --text: var(--white);
+  --name: var(--coral);
+  --muted: var(--coral);
+  --line: rgba(234, 117, 91, 0.6);
+  --binary: rgba(234, 117, 91, 0.55); /* dimmer so the coral name stands out */
+  --panel: rgba(13, 9, 8, 0.7);
+  --btn-bg: var(--coral);
+  --btn-fg: var(--night);
+  --btn-hover-bg: var(--white);
+  --btn-hover-fg: var(--night);
+  --ring-inner: rgba(234, 117, 91, 0.35);
+  --glow: rgba(255, 255, 255, 0.07);
+  --trail-fill: var(--white);
+  --trail-stroke: var(--night);
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -6,20 +36,21 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
   padding: 0 16px 16px;
   overflow-x: clip;
-  background: #ffffff;
-  color: #000000;
+  background: var(--bg);
+  color: var(--text);
   font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 /* Black screen until the entrance starts
    (shows the page anyway after 2.5s in case the script fails) */
 html.is-loading {
-  background: #000000;
+  background: var(--name);
 }
 
 /* No scrollbars while the entrance runs, so nothing shifts mid-zoom */
@@ -40,15 +71,14 @@ html.intro {
 /* Binary background (built by components/binary-background.js)
    67 as an IEEE-754 32-bit float: sign 0 | exponent 10000101 | mantissa 00001100000000000000000 */
 .binary-bg {
-  --coral: #ea755b;
   --row: 40px;
   --size: 22px;
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: #ffffff;
-  color: var(--coral);
+  background: var(--bg);
+  color: var(--binary);
   font: var(--size) / var(--row) "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
   white-space: nowrap;
   user-select: none;
@@ -91,7 +121,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.07), transparent 70%);
+  background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
@@ -131,20 +161,25 @@ footer {
   display: block;
   width: 100%;
   height: 100%;
-  fill: #000000;
-  stroke: #ffffff;
+  fill: var(--trail-fill);
+  stroke: var(--trail-stroke);
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
 
-/* Floating name */
+/* Floating name, centred on the screen */
 header {
+  position: fixed;
+  inset: 0;
   display: flex;
-  flex: 1;
   align-items: center;
   justify-content: center;
-  width: 100%;
   text-align: center;
+  pointer-events: none;
+}
+
+#name {
+  pointer-events: auto;
 }
 
 .parallax {
@@ -153,6 +188,7 @@ header {
 
 #name {
   margin: 0;
+  color: var(--name);
   font-size: 11vw;
   font-weight: bold;
   letter-spacing: -0.03em;
@@ -181,7 +217,7 @@ header {
 .intro #name,
 .is-loading .caret,
 .intro .caret {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 
 @keyframes float {
@@ -200,9 +236,9 @@ header {
   gap: 14px;
   height: calc(var(--base) + 24px);
   padding: 12px 16px;
-  border: 1px solid #000000;
+  border: 0;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--panel);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -215,18 +251,17 @@ header {
   flex: none;
   width: calc(var(--base) * var(--scale));
   height: calc(var(--base) * var(--scale));
-  border: 1px solid #000000;
   border-radius: 28%;
-  background: #ffffff;
-  color: #000000;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   text-decoration: none;
-  transition: width 0.18s ease-out, height 0.18s ease-out, background 0.3s ease, color 0.3s ease;
+  transition: width 0.1s ease-out, height 0.1s ease-out, background-color 0.12s ease, color 0.12s ease;
 }
 
 .dock-item:hover,
 .dock-item:focus-visible {
-  background: #000000;
-  color: #ffffff;
+  background: var(--btn-hover-bg);
+  color: var(--btn-hover-fg);
   outline: none;
 }
 
@@ -240,82 +275,90 @@ header {
   stroke-linejoin: round;
 }
 
-/* Fancy label */
-.tip {
-  position: absolute;
-  bottom: calc(100% + 14px);
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: #000000;
-  color: #ffffff;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 8px) scale(0.92);
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
-}
-
-.tip::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  border: 6px solid transparent;
-  border-top-color: #000000;
-  transform: translateX(-50%);
-}
-
-.tip-title {
-  font-size: 22px;
-  font-weight: bold;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.tip-title span {
+/* Name prefix (built by components/name-prefix.js): hovering a dock link
+   slides its site in front of the name, e.g. "cv." + "ashars_" */
+.name-prefix {
   display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+  transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.name-prefix-text {
+  display: inline-block;
+  padding-right: 0.02em;
+  color: var(--white);
   opacity: 0;
-  filter: blur(6px);
-  transform: translateY(10px) rotate(8deg);
-  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4);
-  transition-delay: calc(var(--i) * 40ms);
+  filter: blur(8px);
+  transform: translateX(-0.15em);
+  transition: opacity 0.18s ease, filter 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.tip-url {
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px solid #555555;
-  color: #bbbbbb;
-  font-size: 12px;
-  opacity: 0;
-  transition: opacity 0.3s ease 0.2s;
-}
-
-.dock-item:hover .tip,
-.dock-item:focus-visible .tip {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
-
-.dock-item:hover .tip-title span,
-.dock-item:focus-visible .tip-title span {
+.name-prefix.is-shown .name-prefix-text {
   opacity: 1;
   filter: blur(0);
   transform: none;
 }
 
-.dock-item:hover .tip-url,
-.dock-item:focus-visible .tip-url {
+/* Enter tag (components/name-prefix.js): on the phone wheel the name
+   becomes the button that opens the picked site */
+#name {
+  position: relative;
+}
+
+#name.is-enterable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.name-enter {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 50%;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--night);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-shadow: none;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 6px);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Little arrow pointing up at the name */
+.name-enter::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  border: 6px solid transparent;
+  border-bottom-color: var(--white);
+  transform: translateX(-50%);
+}
+
+.name-enter.is-shown {
   opacity: 1;
+  transform: translate(-50%, 0);
+  animation: enter-nudge 1.8s ease-in-out 0.4s infinite;
+}
+
+@keyframes enter-nudge {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
 }
 
 /* Footer */
 footer {
   margin-top: 12px;
+  color: var(--muted);
   font-size: 13px;
   text-align: center;
 }
@@ -324,56 +367,152 @@ footer p {
   margin: 0;
 }
 
-/* Touch screens: no hover, so show names under the icons */
+/* Touch screens: slightly smaller icons */
 @media (hover: none) {
   .dock {
     --base: 68px;
-    height: auto;
-    align-items: flex-start;
   }
+}
 
-  .dock-item {
-    margin-bottom: 22px;
-  }
+/* The name glows white: long, slow swells on its own, and a strong glow
+   that fades in while hovered */
+#name {
+  animation: float 7s ease-in-out infinite, name-glow 12s ease-in-out infinite;
+  transition: filter 0.6s ease;
+}
 
-  .tip {
-    top: calc(100% + 6px);
-    bottom: auto;
-    padding: 0;
-    background: none;
-    color: #000000;
-    opacity: 1;
-    transform: translateX(-50%);
-  }
+#name .caret {
+  animation: caret-blink 1.05s steps(1, end) infinite, caret-glow 12s ease-in-out infinite;
+}
 
-  .tip::after,
-  .tip-url {
-    display: none;
-  }
+#name:hover {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.55));
+}
 
-  .tip-title {
-    font-size: 12px;
-    font-weight: normal;
-  }
+@keyframes name-glow {
+  0%, 100% { text-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+  35%, 65% { text-shadow: 0 0 8px rgba(255, 255, 255, 0.5), 0 0 26px rgba(255, 255, 255, 0.3); }
+}
 
-  .tip-title span {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
+@keyframes caret-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+  35%, 65% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.5), 0 0 26px rgba(255, 255, 255, 0.3); }
+}
+
+/* Dial: on phones the dock becomes a wheel (built by components/dial.js) */
+.dock.is-dial {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: 220px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The wheel itself: a big disc peeking up from the bottom */
+.dial-ring {
+  position: absolute;
+  left: 50%;
+  top: var(--dial-cy);
+  width: calc(var(--dial-r) * 2 + var(--dial-size) * 1.7);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Inner edge of the track the links ride on */
+.dial-ring::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--dial-size) * 1.7);
+  border: 1px solid var(--ring-inner);
+  border-radius: 50%;
+}
+
+/* Tick marks that turn with the wheel */
+.dial-ring::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -0.6deg, var(--text) 0 1.2deg, transparent 1.2deg 8deg);
+  opacity: 0.25;
+  transform: rotate(var(--dial-rot, 0deg));
+  -webkit-mask: radial-gradient(circle, transparent calc(70.71% - 10px), #000 calc(70.71% - 10px));
+  mask: radial-gradient(circle, transparent calc(70.71% - 10px), #000 calc(70.71% - 10px));
+}
+
+.dock.is-dial .dock-item {
+  position: absolute;
+  left: 50%;
+  top: var(--dial-cy);
+  width: var(--dial-size);
+  height: var(--dial-size);
+  margin: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dock.is-dial.is-touched .dock-item.is-selected {
+  background: var(--btn-hover-bg);
+  color: var(--btn-hover-fg);
+}
+
+/* Name of the selected link, in the middle of the wheel */
+.dial-label {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--dial-cy) - var(--dial-r) + var(--dial-size) * 0.9 + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dial-label-title {
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: -0.02em;
+}
+
+.dial-label-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   #name,
-  .caret {
+  .caret,
+  #name .caret {
     animation: none;
+  }
+
+  #name {
+    transition: none;
   }
 
   .parallax,
   .dock-item,
-  .tip,
-  .tip-title span,
-  .tip-url {
+  .name-prefix,
+  .name-prefix-text,
+  .name-enter {
     transition: none;
+    animation: none;
   }
 }

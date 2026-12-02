@@ -1,0 +1,65 @@
+/* Parked light theme for ashars.co.uk.
+   See README.md in this folder for how to bring it back. */
+
+/* Light theme colours (cream page, ink text, coral buttons) */
+:root[data-theme="light"] {
+  --bg: var(--cream);
+  --text: var(--ink);
+  --name: var(--ink);
+  --muted: var(--brick);
+  --line: var(--ink);
+  --binary: var(--coral);
+  --panel: rgba(255, 248, 245, 0.75);
+  --btn-bg: var(--coral);
+  --btn-fg: var(--ink);
+  --btn-hover-bg: var(--brick);
+  --btn-hover-fg: var(--cream);
+  --tip-bg: var(--ink);
+  --tip-fg: var(--cream);
+  --tip-sub: var(--blush);
+  --tip-line: var(--brick);
+  --ring-inner: var(--blush);
+  --glow: rgba(234, 117, 91, 0.16);
+  --trail-fill: var(--ink);
+  --trail-stroke: var(--cream);
+  color-scheme: light;
+}
+
+/* Theme switch, top right (built by components/theme-switch.js) */
+.theme-switch {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.theme-switch button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.theme-switch button[aria-pressed="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+.theme-switch button:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
